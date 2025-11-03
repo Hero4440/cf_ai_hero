@@ -1,4 +1,5 @@
 export { ChatSession } from './chatSession.js';
+export { AIAgent } from './aiAgent.js';
 
 export default {
   async fetch(request, env, ctx) {
@@ -32,6 +33,18 @@ export default {
 
       if (url.pathname === '/api/sessions' && request.method === 'GET') {
         return await listSessions(request, env);
+      }
+
+      if (url.pathname === '/api/agent/chat' && request.method === 'POST') {
+        return await handleAgentChat(request, env);
+      }
+
+      if (url.pathname.startsWith('/api/agent/') && request.method === 'GET') {
+        return await handleAgentAPI(request, env);
+      }
+
+      if (url.pathname === '/ws' && request.headers.get('Upgrade') === 'websocket') {
+        return await handleWebSocket(request, env);
       }
 
       return new Response('Not Found', { 
@@ -407,4 +420,58 @@ async function getHTML() {
 </body>
 </html>
   `;
+}
+
+async function handleAgentChat(request, env) {
+  const { message, sessionId = 'default', metadata = {} } = await request.json();
+  
+  if (!message) {
+    return new Response(JSON.stringify({ error: 'Message is required' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  // Get or create an AI Agent Durable Object for this session
+  const id = env.CHAT_SESSION.idFromName(`agent-${sessionId}`);
+  const aiAgent = env.CHAT_SESSION.get(id);
+  
+  // Call the AI agent to process the message
+  const response = await aiAgent.fetch(new Request('http://localhost/chat', {
+    method: 'POST',
+    body: JSON.stringify({ message, metadata }),
+    headers: { 'Content-Type': 'application/json' }
+  }), env);
+
+  return response;
+}
+
+async function handleAgentAPI(request, env) {
+  const url = new URL(request.url);
+  const sessionId = url.searchParams.get('sessionId') || 'default';
+  
+  // Get the AI Agent Durable Object
+  const id = env.CHAT_SESSION.idFromName(`agent-${sessionId}`);
+  const aiAgent = env.CHAT_SESSION.get(id);
+  
+  // Forward the request to the agent
+  const agentUrl = url.pathname.replace('/api/agent', '');
+  const response = await aiAgent.fetch(new Request(`http://localhost${agentUrl}`, {
+    method: request.method,
+    headers: request.headers
+  }), env);
+
+  return response;
+}
+
+async function handleWebSocket(request, env) {
+  const url = new URL(request.url);
+  const sessionId = url.searchParams.get('sessionId') || 'default';
+  
+  // Get the AI Agent Durable Object for WebSocket handling
+  const id = env.CHAT_SESSION.idFromName(`agent-${sessionId}`);
+  const aiAgent = env.CHAT_SESSION.get(id);
+  
+  // Forward the WebSocket upgrade to the agent
+  return await aiAgent.fetch(request, env);
 }

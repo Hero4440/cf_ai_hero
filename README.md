@@ -1,16 +1,19 @@
 # CF AI Assistant 🤖
 
-An AI-powered chat assistant built on Cloudflare's edge infrastructure, featuring Llama 3.3 integration, persistent conversation memory, and real-time chat interface.
+An advanced AI-powered chat assistant built on Cloudflare's edge infrastructure, featuring Cloudflare Agents framework, Llama 3.3 integration, persistent conversation memory, and real-time communication.
 
 ## ✨ Features
 
+- **🤖 Cloudflare Agents**: Built with the new Cloudflare Agents framework for autonomous AI capabilities
 - **🧠 AI-Powered**: Integrates with Llama 3.3 70B via Cloudflare Workers AI
-- **💾 Persistent Memory**: Conversation history stored using Durable Objects
+- **💾 Persistent Memory**: Advanced conversation history and agent state management
 - **⚡ Edge Computing**: Runs on Cloudflare's global edge network for low latency
-- **🔄 Workflow Orchestration**: Advanced message processing pipeline
-- **💬 Real-time Chat**: Modern, responsive web interface
-- **🛡️ Content Filtering**: Basic input validation and content safety
-- **📊 Analytics**: Conversation metrics and workflow tracking
+- **🔄 Workflow Orchestration**: Multi-step message processing pipeline
+- **💬 Real-time Chat**: Modern web interface with WebSocket support
+- **🌐 WebSocket Communication**: Real-time bidirectional communication
+- **🛡️ Content Filtering**: Input validation and content safety
+- **📊 Advanced Analytics**: Agent metrics, conversation tracking, and performance monitoring
+- **🎯 Agent Capabilities**: Autonomous task execution, state synchronization, and extensible functionality
 
 ## 🏗️ Architecture
 
@@ -18,23 +21,31 @@ An AI-powered chat assistant built on Cloudflare's edge infrastructure, featurin
 
 1. **Cloudflare Worker** (`src/index.js`)
    - Main request handler
-   - API routing for chat and sessions
+   - API routing for chat, sessions, and agent endpoints
+   - WebSocket connection handling
    - Serves the chat interface
 
-2. **Durable Objects** (`src/chatSession.js`)
-   - Persistent conversation storage
+2. **AI Agent** (`src/aiAgent.js`) - **NEW! 🚀**
+   - Advanced Cloudflare Agents framework implementation
+   - Autonomous AI capabilities with persistent state
+   - Real-time WebSocket communication
+   - Enhanced context awareness and conversation management
+   - Agent status monitoring and capabilities API
+
+3. **Chat Session Durable Objects** (`src/chatSession.js`)
+   - Traditional conversation storage (legacy support)
    - Session management
    - Message history tracking
 
-3. **Workflow Engine** (`src/workflow.js`)
-   - Message processing pipeline
-   - Intent analysis
-   - Response post-processing
+4. **Workflow Engine** (`src/workflow.js`)
+   - Multi-step message processing pipeline
+   - Intent analysis and content filtering
+   - Response post-processing and enhancement
 
-4. **Chat Interface** (embedded in `src/index.js`)
-   - Modern, responsive UI
-   - Real-time messaging
-   - Typing indicators
+5. **Chat Interface** (embedded in `src/index.js`)
+   - Modern, responsive UI with agent integration
+   - Real-time messaging with WebSocket support
+   - Typing indicators and enhanced UX
 
 ### Technology Stack
 
@@ -155,6 +166,102 @@ List active chat sessions.
     }
   ],
   "totalSessions": 1
+}
+```
+
+## 🚀 New Agent API Endpoints
+
+### POST /api/agent/chat
+Send a message to the enhanced AI Agent with advanced capabilities.
+
+**Request:**
+```json
+{
+  "message": "Explain quantum computing",
+  "sessionId": "optional-session-id",
+  "metadata": {
+    "preferences": {
+      "verbosity": "detailed"
+    }
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "response": "Quantum computing is a revolutionary...",
+  "metadata": {
+    "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "usage": { "tokens": 245 },
+    "capabilities": ["question_answering", "detailed_responses"]
+  },
+  "agentState": {
+    "sessionId": "agent-session-abc123",
+    "messageCount": 7,
+    "capabilities": ["conversation", "code_assistance", "analysis"]
+  }
+}
+```
+
+### GET /api/agent/status?sessionId=session-id
+Get the current status and metrics of an AI Agent.
+
+**Response:**
+```json
+{
+  "sessionId": "agent-session-abc123",
+  "status": "active",
+  "uptime": 3600000,
+  "messageCount": 15,
+  "capabilities": ["conversation", "question_answering", "code_assistance"],
+  "lastActivity": 1699123456789,
+  "metrics": {
+    "totalMessages": 15,
+    "averageResponseTime": 1250
+  }
+}
+```
+
+### GET /api/agent/capabilities
+Get the available capabilities of the AI Agent framework.
+
+**Response:**
+```json
+{
+  "aiModel": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "realTimeCommunication": true,
+  "persistentState": true,
+  "conversationMemory": true,
+  "codeFormatting": true,
+  "contextualResponses": true,
+  "webSocketSupport": true,
+  "multiModalSupport": false,
+  "customInstructions": true,
+  "analyticsTracking": true
+}
+```
+
+### WebSocket: /ws?sessionId=session-id
+Real-time bidirectional communication with the AI Agent.
+
+**Client Message:**
+```json
+{
+  "type": "chat",
+  "message": "Hello in real-time!"
+}
+```
+
+**Agent Response:**
+```json
+{
+  "type": "response",
+  "data": {
+    "response": "Hello! I'm responding in real-time via WebSocket.",
+    "metadata": { "capabilities": ["real_time_communication"] }
+  },
+  "timestamp": 1699123456789
 }
 ```
 
