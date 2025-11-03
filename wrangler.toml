@@ -1,0 +1,16 @@
+name = "cf-ai-assistant"
+main = "src/index.js"
+compatibility_date = "2024-10-15"
+
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "CHAT_SESSION"
+class_name = "ChatSession"
+
+[env.production]
+name = "cf-ai-assistant"
+
+[env.development]
+name = "cf-ai-assistant-dev"

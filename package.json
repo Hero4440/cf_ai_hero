@@ -1,0 +1,21 @@
+{
+  "name": "cf_ai_assistant",
+  "version": "1.0.0",
+  "description": "AI-powered assistant built on Cloudflare Workers with Llama 3.3 and Durable Objects",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build": "wrangler build",
+    "preview": "wrangler pages dev dist"
+  },
+  "keywords": ["cloudflare", "workers", "ai", "llama", "durable-objects"],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.78.12"
+  },
+  "dependencies": {
+    "@cloudflare/workers-types": "^4.20241022.0"
+  }
+}
