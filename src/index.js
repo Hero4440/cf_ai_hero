@@ -31,6 +31,14 @@ export default {
         return await handleChat(request, env);
       }
 
+      if (url.pathname === '/api/test-chat' && request.method === 'POST') {
+        return await handleTestChat(request, env);
+      }
+
+      if (url.pathname === '/api/agent/capabilities' && request.method === 'GET') {
+        return await getAgentCapabilities();
+      }
+
       if (url.pathname === '/api/sessions' && request.method === 'GET') {
         return await listSessions(request, env);
       }
@@ -474,4 +482,47 @@ async function handleWebSocket(request, env) {
   
   // Forward the WebSocket upgrade to the agent
   return await aiAgent.fetch(request, env);
+}
+
+async function handleTestChat(request, env) {
+  const { message, sessionId = 'default' } = await request.json();
+  
+  if (!message) {
+    return new Response(JSON.stringify({ error: 'Message is required' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  // Mock AI response for local testing
+  const mockResponse = `Hello! This is a test response to your message: "${message}". The CF AI Assistant is working locally! 🚀`;
+  
+  return new Response(JSON.stringify({
+    response: mockResponse,
+    sessionId: sessionId,
+    messageCount: 1,
+    mode: 'test'
+  }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+async function getAgentCapabilities() {
+  const capabilities = {
+    aiModel: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    realTimeCommunication: true,
+    persistentState: true,
+    conversationMemory: true,
+    codeFormatting: true,
+    contextualResponses: true,
+    webSocketSupport: true,
+    multiModalSupport: false,
+    customInstructions: true,
+    analyticsTracking: true,
+    mode: "local-test"
+  };
+  
+  return new Response(JSON.stringify(capabilities), {
+    headers: { 'Content-Type': 'application/json' },
+  });
 }

@@ -44,7 +44,7 @@ export class ChatSession {
       ];
 
       // Call Llama 3.3 via Workers AI
-      const aiResponse = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+      const aiResponse = await (env?.AI || this.env?.AI).run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
         messages: messages,
         max_tokens: 512,
         temperature: 0.7,
